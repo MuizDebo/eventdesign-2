@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsNext — Homepage Redesign Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A0A;
+  --bg-surface: #141414;
+  --bg-card: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.2);
+  --text: #FFFFFF;
+  --text-secondary: rgba(255,255,255,0.65);
+  --text-tertiary: rgba(255,255,255,0.5);
+  --text-muted: rgba(255,255,255,0.4);
+  --teal: #1D9E75;
+  --teal-light: #5DCAA5;
+  --teal-bg: rgba(29,158,117,0.15);
+  --pink: #D4537E;
+  --pink-bg: rgba(212,83,126,0.15);
+  --amber: #EF9F27;
+  --purple: #534AB7;
+  --blue: #378ADD;
+  --green: #639922;
+  --coral: #D85A30;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   PRESENTER BAR — demo controls at top
+   ============================================================ */
+.presenter-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  flex-wrap: wrap;
+}
+
+.presenter-bar .pb-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.presenter-bar .pb-badge {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.presenter-bar .pb-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.presenter-bar .pb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-right: 1px solid rgba(0,0,0,0.1);
+}
+.presenter-bar .pb-group:last-child { border-right: none; }
+
+.presenter-bar label {
+  font-weight: 500;
+  color: #666;
+  font-size: 11px;
+}
+
+.presenter-bar select,
+.presenter-bar button {
+  border: 1px solid rgba(0,0,0,0.15);
+  background: #FFFFFF;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  color: #0A0A0A;
+  font-family: inherit;
+}
+
+.presenter-bar button {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  border-color: #0A0A0A;
+}
+.presenter-bar button:hover { background: #333; }
+
+.presenter-bar .pb-hint {
+  font-size: 10px;
+  color: #888;
+  font-style: italic;
+}
+
+/* ============================================================
+   NOTES PANEL — section explanations
+   ============================================================ */
+.notes-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  z-index: 150;
+  font-size: 13px;
+  line-height: 1.5;
+  transform: translateY(calc(100% + 40px));
+  transition: transform 0.3s ease;
+}
+.notes-panel.visible { transform: translateY(0); }
+
+.notes-panel h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-panel .notes-close {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #666;
+  padding: 0;
+  line-height: 1;
+}
+
+.notes-panel p {
+  font-size: 12px;
+  color: #444;
+  margin-bottom: 8px;
+}
+
+/* ============================================================
+   APP CONTAINER
+   ============================================================ */
+.app {
+  padding-top: 60px; /* presenter bar offset */
+  max-width: 100vw;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   NAVBAR (Section 01)
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 60px;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  backdrop-filter: blur(12px);
+  background: rgba(10,10,10,0.85);
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.nav-logo {
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-logo .suffix { color: var(--text-muted); }
+
+.nav-cities-dropdown {
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
+}
+.nav-cities-dropdown:hover { background: rgba(255,255,255,0.05); }
+
+.nav-center {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 16px;
+  position: relative;
+}
+
+.nav-search {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  background: transparent;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+.nav-search::placeholder { color: var(--text-muted); }
+.nav-search:focus {
+  outline: none;
+  border-color: var(--teal-light);
+}
+
+.nav-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-list-business {
+  font-size: 12px;
+  color: var(--text);
+  padding: 6px 12px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+.nav-list-business:hover { background: rgba(255,255,255,0.08); }
+
+.nav-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  position: relative;
+  transition: background 0.15s ease;
+}
+.nav-icon:hover { background: rgba(255,255,255,0.08); }
+
+.nav-saved-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--teal);
+  color: var(--bg);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+.nav-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav-signin {
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+/* Hide elements based on auth state via body classes */
+body.auth-anonymous .nav-avatar,
+body.auth-anonymous .only-auth { display: none; }
+body.auth-regular .nav-signin,
+body.auth-business .nav-signin,
+body.auth-business .nav-list-business { display: none; }
+body:not(.auth-anonymous) .only-anon { display: none; }
+
+/* ============================================================
+   HERO (Section 02)
+   ============================================================ */
+.hero {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.hero-mosaic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--bg);
+}
+
+.hero-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.hero-tile:hover { opacity: 0.85; }
+
+.hero-tile-large {
+  grid-row: 1 / span 2;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(to right, rgba(10,10,10,0.92) 0%, rgba(10,10,10,0.6) 50%, rgba(10,10,10,0.2) 100%);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 420px;
+  z-index: 5;
+}
+
+.hero-location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.12);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 14px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.hero-location-pill:hover { background: rgba(255,255,255,0.18); }
+.hero-location-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal-light);
+}
+
+.hero-headline {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  color: #FFFFFF;
+}
+
+.hero-subheadline {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-cta-primary {
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.hero-cta-primary:hover { background: #E5E5E5; }
+
+.hero-cta-secondary {
+  background: rgba(255,255,255,0.12);
+  color: #FFFFFF;
+  font-size: 13px;
+  padding: 10px 20px;
+  border: 0.5px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+.hero-cta-secondary:hover { background: rgba(255,255,255,0.2); }
+
+/* Hero peek strip */
+.hero-peek {
+  display: flex;
+  gap: 6px;
+  padding: 10px 20px;
+  overflow-x: auto;
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+}
+
+.peek-tile {
+  width: 90px;
+  aspect-ratio: 4/5;
+  border-radius: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.peek-tile:hover { opacity: 0.8; }
+
+/* ============================================================
+   FILTER CHIPS (Section 03)
+   ============================================================ */
+.filter-chips {
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--border);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+
+.filter-chips-inner {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+.chip:hover {
+  border-color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.9);
+}
+.chip.active {
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border-color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* ============================================================
+   SHELVES (Section 04)
+   ============================================================ */
+.shelf {
+  padding: 18px 20px 8px;
+}
+
+.shelf-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.shelf-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shelf-subtitle {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.shelf-seeall {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.shelf-seeall:hover { opacity: 1; color: var(--text); }
+
+.shelf-conditional-badge {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  padding: 2px 7px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 999px;
+  font-weight: 400;
+}
+
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ============================================================
+   EVENT CARD
+   ============================================================ */
+.event-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.event-card-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.event-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0) 100%);
+}
+
+.event-card-time {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0,0,0,0.6);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(8px);
+}
+
+.event-card-heart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 14px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+.event-card-heart:hover { background: rgba(0,0,0,0.75); }
+.event-card-heart.saved {
+  background: rgba(217,70,126,0.85);
+  color: #FFFFFF;
+}
+
+.event-card-bottom {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+}
+
+.event-card-pills {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+.event-card-pill {
+  background: rgba(255,255,255,0.2);
+  color: #FFFFFF;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(8px);
+}
+
+.event-card-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.event-card-featured-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.event-card-featured-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--pink);
+  border-radius: 50%;
+}
+
+.event-card.featured {
+  border: 1px solid rgba(212,83,126,0.4);
+}
+
+/* ============================================================
+   PROMOTION CARD (Section 05)
+   ============================================================ */
+.promotion {
+  padding: 18px 20px;
+}
+
+.promotion-inner {
+  display: grid;
+  grid-template-columns: 1.15fr 1.85fr;
+  gap: 10px;
+  height: 200px;
+}
+
+.promotion-banner {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: linear-gradient(135deg, #72243E 0%, #D4537E 100%);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.promotion-banner:hover { opacity: 0.95; }
+
+.promotion-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.2) 55%, rgba(10,10,10,0) 100%);
+}
+
+.promotion-content {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+}
+
+.promotion-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  color: rgba(255,255,255,0.95);
+  margin-bottom: 8px;
+  backdrop-filter: blur(8px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.promotion-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.promotion-meta {
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.promotion-cta {
+  background: rgba(255,255,255,0.18);
+  color: #FFFFFF;
+  font-size: 11px;
+  padding: 5px 11px;
+  border-radius: var(--radius-md);
+  display: inline-block;
+  backdrop-filter: blur(8px);
+  border: 0.5px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+}
+
+.promotion-previews {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.promotion-preview-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.promotion-preview-card:hover { transform: translateY(-2px); }
+
+/* ============================================================
+   BUSINESSES SECTION (Section 06)
+   ============================================================ */
+.businesses-section {
+  padding: 18px 20px;
+}
+
+.businesses-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.business-card {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.business-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-2px);
+}
+
+.business-banner {
+  height: 70px;
+  position: relative;
+}
+
+.business-new-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.5);
+  color: #FFFFFF;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.business-logo {
+  position: absolute;
+  bottom: -18px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.business-body {
+  padding: 24px 12px 12px;
+}
+
+.business-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+
+.business-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.business-meta-dot {
+  width: 2px;
+  height: 2px;
+  background: var(--text-muted);
+  border-radius: 50%;
+}
+
+.business-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--teal-bg);
+  border: 0.5px solid rgba(29,158,117,0.3);
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  font-size: 10px;
+  color: var(--teal-light);
+}
+
+.business-activity-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--teal-light);
+  border-radius: 50%;
+}
+
+.list-business-cta {
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 0.5px dashed rgba(255,255,255,0.15);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.list-business-cta-text .title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.list-business-cta-text .subtitle {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.list-business-cta-btn {
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.list-business-cta-btn:hover { background: #E5E5E5; }
+
+/* ============================================================
+   CITIES SECTION (Section 07)
+   ============================================================ */
+.cities-section {
+  padding: 18px 20px;
+}
+
+.cities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.city-tile {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border-left-width: 2px;
+  border-left-style: solid;
+  border-top: 0.5px solid;
+  border-right: 0.5px solid;
+  border-bottom: 0.5px solid;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.city-tile:hover { transform: translateY(-1px); }
+
+.city-tile.quiet {
+  opacity: 0.5;
+}
+
+.city-tile-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.city-name {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.city-count {
+  font-size: 11px;
+}
+
+.city-tagline {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.view-all-cities {
+  background: rgba(255,255,255,0.03);
+  border: 0.5px dashed rgba(255,255,255,0.15);
+  padding: 14px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.view-all-cities:hover { background: rgba(255,255,255,0.06); }
+
+.view-all-cities-text {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+}
+
+/* ============================================================
+   FOOTER (Section 08)
+   ============================================================ */
+.footer-cta {
+  padding: 40px 32px;
+  background: linear-gradient(135deg, rgba(29,158,117,0.08) 0%, rgba(10,10,10,0) 70%);
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.footer-cta-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal-light);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.footer-cta-title {
+  font-size: 26px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.footer-cta-body {
+  font-size: 13px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.55;
+  max-width: 460px;
+}
+
+.footer-cta-button-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.footer-cta-button {
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.footer-cta-button:hover { background: #E5E5E5; }
+
+.footer-cta-hint {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  padding-left: 2px;
+}
+
+.footer-editorial {
+  padding: 36px 32px 24px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.footer-brand-wordmark {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.footer-brand-tagline {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.55;
+  max-width: 280px;
+  margin-bottom: 16px;
+}
+
+.footer-platform-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.footer-platform-signal-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--teal-light);
+  border-radius: 50%;
+}
+
+.footer-column-header {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.footer-link {
+  display: block;
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 9px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  text-decoration: none;
+}
+.footer-link:hover { color: #FFFFFF; }
+
+.footer-legal {
+  padding: 16px 32px 20px;
+  border-top: 0.5px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-legal-copy {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.footer-legal-links {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-legal-link {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+/* ============================================================
+   EVENT MODAL (Section 09)
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid rgba(255,255,255,0.1);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.96);
+  transition: transform 0.2s ease;
+}
+.modal-backdrop.visible .modal { transform: scale(1); }
+
+.modal-hero {
+  position: relative;
+  height: 260px;
+  background-size: cover;
+  background-position: center;
+}
+
+.modal-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 50%);
+}
+
+.modal-time-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,0.55);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #FFFFFF;
+  backdrop-filter: blur(8px);
+}
+
+.modal-time-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--teal-light);
+  border-radius: 50%;
+}
+
+.modal-actions-top {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.modal-action-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 14px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.modal-action-icon:hover { background: rgba(0,0,0,0.75); }
+.modal-action-icon.saved {
+  background: rgba(217,70,126,0.85);
+  color: #FFFFFF;
+}
+
+.modal-title-block {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.modal-host {
+  font-size: 12px;
+  color: rgba(255,255,255,0.75);
+}
+
+.modal-host .host-name {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.modal-body {
+  padding: 18px 20px;
+}
+
+.modal-metadata {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.modal-metadata-tile {
+  background: rgba(255,255,255,0.04);
+  border: 0.5px solid var(--border);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.modal-metadata-label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.modal-metadata-value {
+  font-size: 13px;
+  color: #FFFFFF;
+  font-weight: 500;
+  margin-bottom: 1px;
+}
+
+.modal-metadata-secondary {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.modal-action-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.modal-primary-btn {
+  flex: 1;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.modal-primary-btn:hover { background: #E5E5E5; }
+
+.modal-secondary-btn {
+  background: rgba(255,255,255,0.08);
+  color: #FFFFFF;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+.modal-secondary-btn:hover { background: rgba(255,255,255,0.15); }
+
+.modal-about {
+  margin-bottom: 18px;
+}
+
+.modal-about-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.modal-about-body {
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  line-height: 1.6;
+}
+
+.modal-business-module {
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.modal-business-module:hover { background: rgba(255,255,255,0.06); }
+
+.modal-business-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.modal-business-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-business-name {
+  font-size: 12px;
+  color: #FFFFFF;
+  font-weight: 500;
+  margin-bottom: 1px;
+}
+
+.modal-business-meta {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.modal-business-cta {
+  font-size: 11px;
+  color: rgba(255,255,255,0.75);
+  padding: 5px 10px;
+  border: 0.5px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+}
+
+.modal-fineprint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 0.5px solid rgba(255,255,255,0.06);
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.modal-fineprint-left { flex: 1; }
+.modal-fineprint-report { color: rgba(255,255,255,0.6); text-decoration: underline; cursor: pointer; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #FFFFFF;
+  color: #0A0A0A;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1023px) {
+  .shelf-grid { grid-template-columns: repeat(3, 1fr); }
+  .businesses-grid { grid-template-columns: repeat(3, 1fr); }
+  .cities-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .hero { height: 260px; }
+  .hero-mosaic { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .hero-mosaic .hero-tile:not(.hero-tile-large) { display: none; }
+  .hero-tile-large { grid-row: 1; }
+  .hero-content { left: 20px; right: 20px; max-width: none; }
+  .hero-headline { font-size: 24px; }
+
+  .shelf-grid { grid-template-columns: none; display: flex; overflow-x: auto; gap: 10px; scrollbar-width: none; }
+  .shelf-grid::-webkit-scrollbar { display: none; }
+  .shelf-grid .event-card { flex: 0 0 42%; }
+
+  .promotion-inner { grid-template-columns: 1fr; height: auto; }
+  .promotion-banner { height: 140px; }
+  .promotion-previews { grid-template-columns: repeat(3, 1fr); }
+
+  .businesses-grid { grid-template-columns: repeat(2, 1fr); }
+  .cities-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .footer-cta { grid-template-columns: 1fr; padding: 32px 20px; }
+  .footer-editorial { grid-template-columns: 1fr; padding: 32px 20px 20px; gap: 24px; }
+  .footer-legal { flex-direction: column; align-items: flex-start; padding: 16px 20px; }
+
+  .nav-center { display: none; }
+  .nav-list-business { padding: 6px 10px; font-size: 11px; }
+
+  .modal { max-height: 85vh; }
+  .modal-hero { height: 200px; }
+  .modal-title { font-size: 20px; }
+  .modal-metadata { grid-template-columns: 1fr; }
+  .modal-action-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body class="auth-anonymous">
+
+<!-- ============================================================
+     PRESENTER BAR — demo controls
+     ============================================================ -->
+<div class="presenter-bar">
+  <div class="pb-title">
+    <span>WhatsNext Homepage</span>
+    <span class="pb-badge">Redesign Demo</span>
+  </div>
+  <div class="pb-controls">
+    <div class="pb-group">
+      <label>Auth state:</label>
+      <select id="auth-select">
+        <option value="anonymous">Anonymous visitor</option>
+        <option value="regular">Regular user (Muiz)</option>
+        <option value="business">Business user</option>
+      </select>
+    </div>
+    <div class="pb-group">
+      <label>Notes:</label>
+      <button id="toggle-notes">Show section notes</button>
+    </div>
+    <div class="pb-group">
+      <span class="pb-hint">Resize browser to test mobile</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     NOTES PANEL
+     ============================================================ -->
+<div class="notes-panel" id="notes-panel">
+  <h3>
+    <span id="notes-title">About this demo</span>
+    <button class="notes-close" id="notes-close">×</button>
+  </h3>
+  <p id="notes-body">Hover over any section of the page to see what it is and the thinking behind it. Click event cards to open the modal. Click filter chips to filter the shelves. Switch auth state in the top bar to see how the navbar and CTAs adapt.</p>
+</div>
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app">
+
+  <!-- NAVBAR (Section 01) -->
+  <nav class="navbar" data-section="Navbar" data-notes="Logo left, search centre, action icons right. 'List your business' pill converts business-minded visitors; hides once they're logged in as a business user. Theme toggle lives in avatar dropdown (auth users) or footer (anon). Keyboard '/' focuses search.">
+    <div class="nav-left">
+      <div class="nav-logo">whatsnext<span class="suffix">.buzz</span></div>
+      <div class="nav-cities-dropdown">Cities <span style="font-size:10px;">▾</span></div>
+    </div>
+    <div class="nav-center">
+      <svg class="nav-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="nav-search" type="search" placeholder="Search events, venues, neighbourhoods"/>
+    </div>
+    <div class="nav-right">
+      <button class="nav-list-business">+ List your business</button>
+      <div class="nav-icon" title="Saved events">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="nav-saved-badge">3</span>
+      </div>
+      <span class="nav-signin only-anon">Sign in</span>
+      <div class="nav-avatar only-auth">M</div>
+    </div>
+  </nav>
+
+  <!-- HERO (Section 02) -->
+  <section class="hero" data-section="Hero" data-notes="Mosaic of 5 real event images from your area. Headline uses a live count ('127 things near you this week') and localised subheadline. Location pill top-right tells users the platform detected their city — clickable to change. Hero capped at 320px so the first shelf peeks into view below.">
+    <div class="hero-mosaic">
+      <div class="hero-tile hero-tile-large" style="background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 55%, #04342C 100%);" onclick="openEventModal('pier-plaza-jazz')"></div>
+      <div class="hero-tile" style="background: linear-gradient(135deg, #D85A30 0%, #993C1D 100%);" onclick="openEventModal('food-truck-rally')"></div>
+      <div class="hero-tile" style="background: linear-gradient(135deg, #534AB7 0%, #3C3489 100%);" onclick="openEventModal('open-mic')"></div>
+      <div class="hero-tile" style="background: linear-gradient(135deg, #EF9F27 0%, #BA7517 100%);" onclick="openEventModal('comedy-underground')"></div>
+      <div class="hero-tile" style="background: linear-gradient(135deg, #D4537E 0%, #993556 100%);" onclick="openEventModal('vinyl-night')"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-location-pill" onclick="showToast('Location selector would open here')">
+        <span class="hero-location-dot"></span>
+        Near Oceanside · change
+      </div>
+      <div class="hero-headline">127 things to do near you this week</div>
+      <div class="hero-subheadline">Markets, live music, open mics, food trucks and more — across 5 cities in North County.</div>
+      <div class="hero-actions">
+        <button class="hero-cta-primary">Explore tonight</button>
+        <button class="hero-cta-secondary">Browse all</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hero-peek" data-section="Hero peek strip" data-notes="4 miniature event tiles that visually bridge the hero to the filter chips below. Each is clickable and opens the event modal.">
+    <div class="peek-tile" style="background: #3C3489;" onclick="openEventModal('farmers-market')"></div>
+    <div class="peek-tile" style="background: #0F6E56;" onclick="openEventModal('beach-yoga')"></div>
+    <div class="peek-tile" style="background: #A32D2D;" onclick="openEventModal('art-tour')"></div>
+    <div class="peek-tile" style="background: #BA7517;" onclick="openEventModal('chili-cookoff')"></div>
+  </div>
+
+  <!-- FILTER CHIPS (Section 03) -->
+  <div class="filter-chips" data-section="Filter chips" data-notes="Primary discovery axis by category + price. Active chip filters the shelves below. URL updates to /?filter=music style so filtered views are shareable. Hero and peek strip don't filter — they remain stable.">
+    <div class="filter-chips-inner" id="filter-chips-container">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="music">Music</button>
+      <button class="chip" data-filter="food">Food &amp; drink</button>
+      <button class="chip" data-filter="nightlife">Nightlife</button>
+      <button class="chip" data-filter="family">Family</button>
+      <button class="chip" data-filter="arts">Arts</button>
+      <button class="chip" data-filter="markets">Markets</button>
+      <button class="chip" data-filter="wellness">Wellness</button>
+      <button class="chip" data-filter="free">Free</button>
+    </div>
+  </div>
+
+  <!-- SHELF: Happening Tonight (Section 04) -->
+  <section class="shelf" data-section="Tonight shelf" data-notes="Happening Tonight — immediate intent surface. Pulls events starting in the next 6 hours within 10 miles. Sub-line explains the logic so users trust the curation.">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">Happening tonight near you</div>
+        <div class="shelf-subtitle">Starts in the next 6 hours · within 10 miles</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /events?filter=tonight')">See all ›</div>
+    </div>
+    <div class="shelf-grid" id="shelf-tonight">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- PROMOTION CARD (Section 05) -->
+  <section class="promotion" data-section="Promotion card" data-notes="Sits between shelves 1 and 2 as an editorial moment. Banner left + 3 event previews right. The 3 preview slots are the paid-placement inventory — featured events show a subtle pink dot. Inclusion in the collection stays free and editorial; only placement is paid.">
+    <div class="promotion-inner">
+      <div class="promotion-banner" onclick="showToast('Navigates to /promotion/ladies-weekend')">
+        <div class="promotion-banner-overlay"></div>
+        <div class="promotion-content">
+          <span class="promotion-eyebrow">Collection</span>
+          <div class="promotion-title">Ladies Weekend</div>
+          <div class="promotion-meta">18 events · Oct 18–20</div>
+          <div class="promotion-cta">View all ›</div>
+        </div>
+      </div>
+      <div class="promotion-previews">
+        <div class="event-card featured" onclick="openEventModal('winery-crawl')">
+          <div class="event-card-bg" style="background: #EF9F27;"></div>
+          <div class="event-card-overlay"></div>
+          <div class="event-card-featured-dot" title="Featured placement"></div>
+          <div class="event-card-time">Sat 11am</div>
+          <div class="event-card-bottom">
+            <div class="event-card-name">Winery Crawl</div>
+          </div>
+        </div>
+        <div class="event-card featured" onclick="openEventModal('craft-market')">
+          <div class="event-card-bg" style="background: #534AB7;"></div>
+          <div class="event-card-overlay"></div>
+          <div class="event-card-featured-dot" title="Featured placement"></div>
+          <div class="event-card-time">Sat 2pm</div>
+          <div class="event-card-bottom">
+            <div class="event-card-name">Craft Market</div>
+          </div>
+        </div>
+        <div class="event-card featured" onclick="openEventModal('sunrise-yoga')">
+          <div class="event-card-bg" style="background: #1D9E75;"></div>
+          <div class="event-card-overlay"></div>
+          <div class="event-card-featured-dot" title="Featured placement"></div>
+          <div class="event-card-time">Sun 10am</div>
+          <div class="event-card-bottom">
+            <div class="event-card-name">Sunrise Yoga</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHELF: For You (conditional) -->
+  <section class="shelf only-auth" data-section="For You shelf" data-notes="Conditional shelf — only renders for authenticated + onboarded users. Personalised based on user's category preferences from Workstream C. Hides entirely if Workstream C data isn't available, so anonymous users never see a broken state.">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">
+          For you
+          <span class="shelf-conditional-badge">Auth + onboarded</span>
+        </div>
+        <div class="shelf-subtitle">Based on your interests: live music, craft beer, markets</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /events?filter=for-you')">See all ›</div>
+    </div>
+    <div class="shelf-grid" id="shelf-foryou"></div>
+  </section>
+
+  <!-- SHELF: This Weekend -->
+  <section class="shelf" data-section="Weekend shelf" data-notes="Planning intent. Events on the upcoming Saturday + Sunday across all cities within 25-mile radius (wider than Tonight's 10 because weekend events are worth travelling for).">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">This weekend</div>
+        <div class="shelf-subtitle">Saturday &amp; Sunday · all cities</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /events?filter=weekend')">See all ›</div>
+    </div>
+    <div class="shelf-grid" id="shelf-weekend"></div>
+  </section>
+
+  <!-- SHELF: Free Events -->
+  <section class="shelf" id="shelf-free-section" data-section="Free shelf" data-notes="Broad-appeal surface, especially for first-time visitors and budget-conscious users. Hides entirely when the Free filter chip is active (redundant).">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">Free events</div>
+        <div class="shelf-subtitle">No cover, no ticket, just show up</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /events?filter=free')">See all ›</div>
+    </div>
+    <div class="shelf-grid" id="shelf-free"></div>
+  </section>
+
+  <!-- SHELF: New This Week -->
+  <section class="shelf" data-section="New this week shelf" data-notes="Freshness reward — shows events added in the last 7 days. Rewards return visitors with genuinely new content and signals to event organisers that new submissions get visibility.">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">New this week</div>
+        <div class="shelf-subtitle">Added in the last 7 days</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /events?sort=newest')">See all ›</div>
+    </div>
+    <div class="shelf-grid" id="shelf-new"></div>
+  </section>
+
+  <!-- BUSINESSES (Section 06) -->
+  <section class="businesses-section" data-section="Local businesses" data-notes="Distinct from event cards — identity-focused (banner + logo + activity pill), not image-focused. Drives traffic to /biz/:slug storefronts. Activity pill adapts to the data: 'Event this Saturday', '3 upcoming', 'Weekly Saturday', etc. Dashed CTA at the bottom catches visitors thinking about their own business.">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">Local businesses worth knowing</div>
+        <div class="shelf-subtitle">Venues, breweries, and community spaces hosting events near you</div>
+      </div>
+      <div class="shelf-seeall" onclick="showToast('Navigates to /businesses')">Browse all ›</div>
+    </div>
+    <div class="businesses-grid">
+      <div class="business-card" onclick="showToast('Navigates to /oceanside-brewing')">
+        <div class="business-banner" style="background: linear-gradient(135deg, #854F0B 0%, #EF9F27 100%);">
+          <div class="business-logo" style="background: #FAC775; color: #633806;">OB</div>
+        </div>
+        <div class="business-body">
+          <div class="business-name">Oceanside Brewing</div>
+          <div class="business-meta">
+            <span>Brewery</span><span class="business-meta-dot"></span><span>Oceanside</span>
+          </div>
+          <div class="business-activity">
+            <span class="business-activity-dot"></span>3 upcoming
+          </div>
+        </div>
+      </div>
+      <div class="business-card" onclick="showToast('Navigates to /fallbrook-market')">
+        <div class="business-banner" style="background: linear-gradient(135deg, #085041 0%, #1D9E75 100%);">
+          <div class="business-logo" style="background: #5DCAA5; color: #085041;">FM</div>
+        </div>
+        <div class="business-body">
+          <div class="business-name">Fallbrook Market Co.</div>
+          <div class="business-meta">
+            <span>Community</span><span class="business-meta-dot"></span><span>Fallbrook</span>
+          </div>
+          <div class="business-activity">
+            <span class="business-activity-dot"></span>Weekly Saturday
+          </div>
+        </div>
+      </div>
+      <div class="business-card" onclick="showToast('Navigates to /vista-arts-collective')">
+        <div class="business-banner" style="background: linear-gradient(135deg, #72243E 0%, #D4537E 100%);">
+          <div class="business-new-badge">New</div>
+          <div class="business-logo" style="background: #F4C0D1; color: #72243E;">VA</div>
+        </div>
+        <div class="business-body">
+          <div class="business-name">Vista Arts Collective</div>
+          <div class="business-meta">
+            <span>Arts/Culture</span><span class="business-meta-dot"></span><span>Vista</span>
+          </div>
+          <div class="business-activity">
+            <span class="business-activity-dot"></span>5 upcoming
+          </div>
+        </div>
+      </div>
+      <div class="business-card" onclick="showToast('Navigates to /bonsall-ciderhouse')">
+        <div class="business-banner" style="background: linear-gradient(135deg, #042C53 0%, #378ADD 100%);">
+          <div class="business-logo" style="background: #85B7EB; color: #042C53;">BC</div>
+        </div>
+        <div class="business-body">
+          <div class="business-name">Bonsall Ciderhouse</div>
+          <div class="business-meta">
+            <span>Brewery</span><span class="business-meta-dot"></span><span>Bonsall</span>
+          </div>
+          <div class="business-activity">
+            <span class="business-activity-dot"></span>2 upcoming
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="list-business-cta only-anon" id="list-business-cta-anon">
+      <div class="list-business-cta-text">
+        <div class="title">Is your business putting on events?</div>
+        <div class="subtitle">Create a free storefront and reach people actively looking for local things to do.</div>
+      </div>
+      <button class="list-business-cta-btn">List your business</button>
+    </div>
+  </section>
+
+  <!-- CITIES (Section 07) -->
+  <section class="cities-section" data-section="City browsing" data-notes="Deliberately quiet tertiary surface. Colour coding + 2-3 word taglines (no images). Event counts act as freshness signal. Cities with 0 events stay visible but greyed-out — their presence signals coverage.">
+    <div class="shelf-header">
+      <div>
+        <div class="shelf-title">Browse by city</div>
+        <div class="shelf-subtitle">We cover 7 cities across North San Diego County</div>
+      </div>
+    </div>
+    <div class="cities-grid">
+      <div class="city-tile" style="background: rgba(29,158,117,0.08); border-color: rgba(29,158,117,0.2); border-left-color: #1D9E75;" onclick="showToast('Navigates to /loc/oceanside')">
+        <div class="city-tile-top">
+          <span class="city-name">Oceanside</span>
+          <span class="city-count" style="color: #5DCAA5;">18 events</span>
+        </div>
+        <div class="city-tagline">Coastal vibes</div>
+      </div>
+      <div class="city-tile" style="background: rgba(212,83,126,0.08); border-color: rgba(212,83,126,0.2); border-left-color: #D4537E;" onclick="showToast('Navigates to /loc/vista')">
+        <div class="city-tile-top">
+          <span class="city-name">Vista</span>
+          <span class="city-count" style="color: #ED93B1;">11 events</span>
+        </div>
+        <div class="city-tagline">Arts &amp; culture</div>
+      </div>
+      <div class="city-tile" style="background: rgba(55,138,221,0.08); border-color: rgba(55,138,221,0.2); border-left-color: #378ADD;" onclick="showToast('Navigates to /loc/carlsbad')">
+        <div class="city-tile-top">
+          <span class="city-name">Carlsbad</span>
+          <span class="city-count" style="color: #85B7EB;">14 events</span>
+        </div>
+        <div class="city-tagline">Beach &amp; lagoon</div>
+      </div>
+      <div class="city-tile" style="background: rgba(239,159,39,0.08); border-color: rgba(239,159,39,0.2); border-left-color: #EF9F27;" onclick="showToast('Navigates to /loc/san-marcos')">
+        <div class="city-tile-top">
+          <span class="city-name">San Marcos</span>
+          <span class="city-count" style="color: #FAC775;">9 events</span>
+        </div>
+        <div class="city-tagline">Hills &amp; wineries</div>
+      </div>
+      <div class="city-tile" style="background: rgba(99,153,34,0.08); border-color: rgba(99,153,34,0.2); border-left-color: #639922;" onclick="showToast('Navigates to /loc/fallbrook')">
+        <div class="city-tile-top">
+          <span class="city-name">Fallbrook</span>
+          <span class="city-count" style="color: #97C459;">7 events</span>
+        </div>
+        <div class="city-tagline">Avocado capital</div>
+      </div>
+      <div class="city-tile" style="background: rgba(83,74,183,0.08); border-color: rgba(83,74,183,0.2); border-left-color: #534AB7;" onclick="showToast('Navigates to /loc/escondido')">
+        <div class="city-tile-top">
+          <span class="city-name">Escondido</span>
+          <span class="city-count" style="color: #AFA9EC;">6 events</span>
+        </div>
+        <div class="city-tagline">Valley town</div>
+      </div>
+      <div class="city-tile quiet" style="background: rgba(216,90,48,0.04); border-color: rgba(216,90,48,0.1); border-left-color: rgba(216,90,48,0.4);" onclick="showToast('Navigates to /loc/bonsall')">
+        <div class="city-tile-top">
+          <span class="city-name">Bonsall</span>
+          <span class="city-count" style="color: #F0997B; font-style: italic;">No events yet</span>
+        </div>
+        <div class="city-tagline">Rural charm</div>
+      </div>
+      <div class="view-all-cities" onclick="showToast('Navigates to /cities')">
+        <div class="view-all-cities-text">View all cities</div>
+        <div style="font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px;">→</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (Section 08) -->
+  <div class="footer-cta" data-section="Final CTA" data-notes="Not another 'List your business' — that's already covered by the navbar and the businesses row. This is about event submission, the under-promoted message. 'Help build the calendar' framing positions WhatsNext as a participatory platform, not a corporate product.">
+    <div>
+      <div class="footer-cta-eyebrow">Help build the calendar</div>
+      <div class="footer-cta-title">Know about an event we're missing?</div>
+      <div class="footer-cta-body">WhatsNext is only as good as the people who contribute to it. If there's something happening in your neighbourhood we haven't listed, take 90 seconds to tell us about it.</div>
+    </div>
+    <div class="footer-cta-button-group">
+      <button class="footer-cta-button">Submit an event ›</button>
+      <div class="footer-cta-hint">Free · no account needed</div>
+    </div>
+  </div>
+
+  <footer class="footer-editorial" data-section="Footer" data-notes="Editorial layout, not generic SaaS directory. Brand column wider than nav columns. Live platform signal reinforces aliveness. 'Made in North County' replaces generic corporate address to reinforce hyperlocal identity. Theme toggle here for anonymous users.">
+    <div>
+      <div class="footer-brand-wordmark">whatsnext<span style="color: rgba(255,255,255,0.4);">.buzz</span></div>
+      <div class="footer-brand-tagline">Your guide to what's happening in North San Diego County. Curated for the people who actually live here.</div>
+      <div class="footer-platform-signal">
+        <span class="footer-platform-signal-dot"></span>
+        <span>127 events live across 7 cities</span>
+      </div>
+    </div>
+    <div>
+      <div class="footer-column-header">Discover</div>
+      <a class="footer-link">All events</a>
+      <a class="footer-link">Cities</a>
+      <a class="footer-link">Businesses</a>
+      <a class="footer-link">Saved</a>
+    </div>
+    <div>
+      <div class="footer-column-header">Contribute</div>
+      <a class="footer-link">Submit an event</a>
+      <a class="footer-link">List your business</a>
+      <a class="footer-link">For organisers</a>
+    </div>
+    <div>
+      <div class="footer-column-header">Support</div>
+      <a class="footer-link">Contact</a>
+      <a class="footer-link">Help</a>
+      <a class="footer-link">About</a>
+    </div>
+  </footer>
+
+  <div class="footer-legal">
+    <div class="footer-legal-copy">© 2026 WhatsNext · Made in North County</div>
+    <div class="footer-legal-links">
+      <span class="footer-legal-link">Privacy</span>
+      <span class="footer-legal-link">Terms</span>
+      <span class="footer-legal-link">Cookie preferences</span>
+    </div>
+  </div>
+
+</div> <!-- /app -->
+
+<!-- ============================================================
+     EVENT MODAL (Section 09)
+     ============================================================ -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <div class="modal-hero" id="modal-hero">
+      <div class="modal-hero-overlay"></div>
+      <div class="modal-time-pill">
+        <span class="modal-time-dot"></span>
+        <span id="modal-time">Tonight · 7:00 PM</span>
+      </div>
+      <div class="modal-actions-top">
+        <button class="modal-action-icon" id="modal-heart" title="Save">♡</button>
+        <button class="modal-action-icon" onclick="showToast('Share link copied')" title="Share">↗</button>
+        <button class="modal-action-icon" onclick="closeEventModal()" title="Close">×</button>
+      </div>
+      <div class="modal-title-block">
+        <div class="modal-title" id="modal-title">Pier Plaza Jazz Night</div>
+        <div class="modal-host" id="modal-host">Hosted by <span class="host-name">Oceanside Brewing Co.</span></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-metadata">
+        <div class="modal-metadata-tile">
+          <div class="modal-metadata-label">When</div>
+          <div class="modal-metadata-value" id="modal-when-primary">Fri, Apr 18</div>
+          <div class="modal-metadata-secondary" id="modal-when-secondary">7:00 PM – 10:00 PM</div>
+        </div>
+        <div class="modal-metadata-tile">
+          <div class="modal-metadata-label">Where</div>
+          <div class="modal-metadata-value" id="modal-where-primary">Pier Plaza</div>
+          <div class="modal-metadata-secondary" id="modal-where-secondary">200 Pier View Way, Oceanside</div>
+        </div>
+        <div class="modal-metadata-tile">
+          <div class="modal-metadata-label">Price</div>
+          <div class="modal-metadata-value" id="modal-price">Free entry</div>
+        </div>
+        <div class="modal-metadata-tile">
+          <div class="modal-metadata-label">Distance</div>
+          <div class="modal-metadata-value" id="modal-distance">1.2 miles away</div>
+        </div>
+      </div>
+      <div class="modal-action-row">
+        <button class="modal-primary-btn" id="modal-primary-btn">RSVP · free</button>
+        <button class="modal-secondary-btn" onclick="showToast('Opens native maps app')">
+          <span>📍</span><span>Directions</span>
+        </button>
+        <button class="modal-secondary-btn" onclick="showToast('.ics file downloaded')">
+          <span>+</span><span>Calendar</span>
+        </button>
+      </div>
+      <div class="modal-about">
+        <div class="modal-about-label">About this event</div>
+        <div class="modal-about-body" id="modal-about-body">Sunset set from the Coast Quartet on the pier. Food trucks serving until 10, craft beer by Oceanside Brewing, and dancing is actively encouraged. Family-friendly until 9, then the pier belongs to the grown-ups.</div>
+      </div>
+      <div class="modal-business-module" id="modal-business-module" onclick="showToast('Navigates to /oceanside-brewing')">
+        <div class="modal-business-logo" style="background: linear-gradient(135deg, #854F0B 0%, #EF9F27 100%);">OB</div>
+        <div class="modal-business-info">
+          <div class="modal-business-name">Oceanside Brewing Co.</div>
+          <div class="modal-business-meta">Brewery · 3 other upcoming events</div>
+        </div>
+        <div class="modal-business-cta">View storefront ›</div>
+      </div>
+      <div class="modal-fineprint">
+        <div class="modal-fineprint-left">Something wrong with this listing? <span class="modal-fineprint-report" onclick="showToast('Opens report form')">Report it</span></div>
+        <div>Shared by community · Apr 14</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// EVENT DATA (mock)
+// ============================================================
+const EVENTS = {
+  'pier-plaza-jazz': {
+    name: 'Pier Plaza Jazz Night',
+    time: 'Tonight · 7:00 PM',
+    when: { primary: 'Fri, Apr 18', secondary: '7:00 PM – 10:00 PM' },
+    where: { primary: 'Pier Plaza', secondary: '200 Pier View Way, Oceanside' },
+    price: 'Free entry',
+    priceButton: 'RSVP · free',
+    distance: '1.2 miles away',
+    host: 'Oceanside Brewing Co.',
+    business: { name: 'Oceanside Brewing Co.', meta: 'Brewery · 3 other upcoming events', gradient: 'linear-gradient(135deg, #854F0B 0%, #EF9F27 100%)', initials: 'OB' },
+    about: 'Sunset set from the Coast Quartet on the pier. Food trucks serving until 10, craft beer by Oceanside Brewing, and dancing is actively encouraged. Family-friendly until 9, then the pier belongs to the grown-ups.',
+    bg: 'linear-gradient(135deg, #1D9E75 0%, #0F6E56 55%, #04342C 100%)',
+    category: 'music'
+  },
+  'food-truck-rally': {
+    name: 'Sunset Food Truck Rally',
+    time: 'Tonight · 7:00 PM',
+    when: { primary: 'Fri, Apr 18', secondary: '7:00 PM – 11:00 PM' },
+    where: { primary: 'Wave Park', secondary: '300 S Freeman St, Oceanside' },
+    price: '$5 entry',
+    priceButton: 'Get tickets · $5',
+    distance: '3.4 miles away',
+    host: null,
+    business: null,
+    about: 'Twelve food trucks, three DJs, and unlimited good vibes. Come hungry.',
+    bg: 'linear-gradient(135deg, #D85A30 0%, #993C1D 100%)',
+    category: 'food'
+  },
+  'open-mic': {
+    name: 'Open Mic at The Lantern',
+    time: 'Tonight · 8:30 PM',
+    when: { primary: 'Fri, Apr 18', secondary: '8:30 PM – late' },
+    where: { primary: 'The Lantern', secondary: 'Downtown Vista' },
+    price: 'Free entry',
+    priceButton: 'Save this event',
+    distance: '2.8 miles away',
+    host: null,
+    business: null,
+    about: 'Sign up at the door. Comedy, music, spoken word — all welcome. BYOB until 10.',
+    bg: 'linear-gradient(135deg, #534AB7 0%, #3C3489 100%)',
+    category: 'music'
+  },
+  'comedy-underground': {
+    name: 'Comedy Underground',
+    time: 'Tonight · 9:00 PM',
+    when: { primary: 'Fri, Apr 18', secondary: '9:00 PM – 11:00 PM' },
+    where: { primary: 'The Underground', secondary: '120 Main St, Vista' },
+    price: '$15 cover',
+    priceButton: 'Get tickets · $15',
+    distance: '4.1 miles away',
+    host: null,
+    business: null,
+    about: 'Four comics, one microphone, no safe word. 21+.',
+    bg: 'linear-gradient(135deg, #EF9F27 0%, #BA7517 100%)',
+    category: 'nightlife'
+  },
+  'vinyl-night': {
+    name: 'Vinyl Listening Party',
+    time: 'Sun · 6:00 PM',
+    when: { primary: 'Sun, Apr 20', secondary: '6:00 PM – 9:00 PM' },
+    where: { primary: 'The Record Shop', secondary: 'Downtown Oceanside' },
+    price: 'Free entry',
+    priceButton: 'RSVP · free',
+    distance: '2.1 miles away',
+    host: null,
+    business: null,
+    about: 'Listening party for the new album. BYOV (Bring Your Own Vinyl).',
+    bg: 'linear-gradient(135deg, #D4537E 0%, #993556 100%)',
+    category: 'music'
+  },
+  'winery-crawl': {
+    name: 'Winery Crawl Oceanside',
+    time: 'Sat · 11:00 AM',
+    when: { primary: 'Sat, Apr 19', secondary: '11:00 AM – 5:00 PM' },
+    where: { primary: 'Various wineries', secondary: 'Oceanside route' },
+    price: '$35 package',
+    priceButton: 'Get tickets · $35',
+    distance: '1.8 miles away',
+    host: null,
+    business: null,
+    about: 'Shuttle-led tour through four local wineries. Includes tastings at each stop.',
+    bg: '#EF9F27',
+    category: 'food'
+  },
+  'craft-market': {
+    name: 'Downtown Craft Market',
+    time: 'Sat · 2:00 PM',
+    when: { primary: 'Sat, Apr 19', secondary: '2:00 PM – 8:00 PM' },
+    where: { primary: 'Main Street', secondary: 'Downtown Vista' },
+    price: 'Free entry',
+    priceButton: 'RSVP · free',
+    distance: '3.6 miles away',
+    host: null,
+    business: null,
+    about: '40+ local makers, live music, food trucks. Weekly on Saturdays.',
+    bg: '#534AB7',
+    category: 'markets'
+  },
+  'sunrise-yoga': {
+    name: 'Sunrise Yoga &amp; Brunch',
+    time: 'Sun · 10:00 AM',
+    when: { primary: 'Sun, Apr 20', secondary: '10:00 AM – 12:30 PM' },
+    where: { primary: 'The Studio', secondary: 'Beachfront Oceanside' },
+    price: '$20 package',
+    priceButton: 'Get tickets · $20',
+    distance: '1.1 miles away',
+    host: null,
+    business: null,
+    about: 'Beachfront flow followed by brunch at the studio. All levels welcome.',
+    bg: '#1D9E75',
+    category: 'wellness'
+  },
+  'farmers-market': {
+    name: 'Fallbrook Farmers Market',
+    time: 'Sat · 11:00 AM',
+    when: { primary: 'Sat, Apr 19', secondary: '11:00 AM – 3:00 PM' },
+    where: { primary: 'Fallbrook Village', secondary: 'Main Ave' },
+    price: 'Free entry',
+    priceButton: 'RSVP · free',
+    distance: '8.2 miles away',
+    host: null,
+    business: { name: 'Fallbrook Market Co.', meta: 'Community · Weekly', gradient: 'linear-gradient(135deg, #085041 0%, #1D9E75 100%)', initials: 'FM' },
+    about: 'Weekly farmers market featuring local growers, artisans, and food trucks.',
+    bg: '#3C3489',
+    category: 'markets'
+  },
+  'beach-yoga': {
+    name: 'Beach Yoga Sunrise',
+    time: 'Sun · 8:00 AM',
+    when: { primary: 'Sun, Apr 20', secondary: '8:00 AM – 9:00 AM' },
+    where: { primary: 'South Ponto Beach', secondary: 'Carlsbad' },
+    price: 'Free entry',
+    priceButton: 'RSVP · free',
+    distance: '5.4 miles away',
+    host: null,
+    business: null,
+    about: 'All levels yoga on the beach. Bring a towel. Donations welcome.',
+    bg: '#0F6E56',
+    category: 'wellness'
+  },
+  'art-tour': {
+    name: 'Street Art Walking Tour',
+    time: 'Sat · 2:00 PM',
+    when: { primary: 'Sat, Apr 19', secondary: '2:00 PM – 4:00 PM' },
+    where: { primary: 'Start: Transit Station', secondary: 'Downtown Vista' },
+    price: '$12 per person',
+    priceButton: 'Get tickets · $12',
+    distance: '3.8 miles away',
+    host: null,
+    business: { name: 'Vista Arts Collective', meta: 'Arts/Culture · 5 upcoming events', gradient: 'linear-gradient(135deg, #72243E 0%, #D4537E 100%)', initials: 'VA' },
+    about: 'Two-hour guided tour of downtown murals and installations. Led by local artists.',
+    bg: '#A32D2D',
+    category: 'arts'
+  },
+  'chili-cookoff': {
+    name: 'Community Chili Cookoff',
+    time: 'Sun · 4:00 PM',
+    when: { primary: 'Sun, Apr 20', secondary: '4:00 PM – 7:00 PM' },
+    where: { primary: 'Community Park', secondary: 'Escondido' },
+    price: '$5 tasting pass',
+    priceButton: 'Get tickets · $5',
+    distance: '12.3 miles away',
+    host: null,
+    business: null,
+    about: '30+ chili entries, live bluegrass, family-friendly. Vote for your favourite.',
+    bg: '#BA7517',
+    category: 'family'
+  }
+};
+
+// ============================================================
+// SHELF DATA
+// ============================================================
+const SHELVES = {
+  tonight: [
+    { id: 'pier-plaza-jazz', time: '7:00 PM', pills: ['Free', '1.2mi'], name: 'Pier Plaza Jazz Night', bg: '#1D9E75', category: 'music' },
+    { id: 'food-truck-rally', time: '7:00 PM', pills: ['$5', '3.4mi'], name: 'Sunset Food Truck Rally', bg: '#D85A30', category: 'food' },
+    { id: 'open-mic', time: '8:30 PM', pills: ['Free', '2.8mi'], name: 'Open Mic at The Lantern', bg: '#534AB7', category: 'music' },
+    { id: 'comedy-underground', time: '9:00 PM', pills: ['$15', '4.1mi'], name: 'Comedy Underground', bg: '#EF9F27', category: 'nightlife' }
+  ],
+  foryou: [
+    { id: 'vinyl-night', time: 'Sun 6pm', pills: ['Free'], name: 'Vinyl Listening Party', bg: '#D4537E', category: 'music' },
+    { id: 'pier-plaza-jazz', time: 'Fri 7pm', pills: ['Free'], name: 'Bluegrass on the Green', bg: '#1D9E75', category: 'music' },
+    { id: 'food-truck-rally', time: 'Sat 6pm', pills: ['$10'], name: 'Brewery Hop', bg: '#EF9F27', category: 'food' },
+    { id: 'farmers-market', time: 'Sat 11am', pills: ['Free'], name: 'Weekend Market', bg: '#639922', category: 'markets' }
+  ],
+  weekend: [
+    { id: 'farmers-market', time: 'Sat 11am', pills: ['Free'], name: 'Fallbrook Farmers Market', bg: '#3C3489', category: 'markets' },
+    { id: 'art-tour', time: 'Sat 2pm', pills: ['$12'], name: 'Street Art Walking Tour', bg: '#A32D2D', category: 'arts' },
+    { id: 'beach-yoga', time: 'Sun 8am', pills: ['Free'], name: 'Beach Yoga Sunrise', bg: '#0F6E56', category: 'wellness' },
+    { id: 'chili-cookoff', time: 'Sun 4pm', pills: ['$5'], name: 'Community Chili Cookoff', bg: '#BA7517', category: 'family' }
+  ],
+  free: [
+    { id: 'pier-plaza-jazz', time: 'Wed 6pm', pills: ['Free'], name: 'Library Poetry Reading', bg: '#5DCAA5', category: 'arts' },
+    { id: 'open-mic', time: 'Thu 7pm', pills: ['Free'], name: 'Community Drum Circle', bg: '#F4C0D1', category: 'music' },
+    { id: 'beach-yoga', time: 'Fri 5pm', pills: ['Free'], name: 'Sunset Nature Walk', bg: '#97C459', category: 'wellness' },
+    { id: 'farmers-market', time: 'Sat 3pm', pills: ['Free'], name: 'Kids Storytime', bg: '#FAC775', category: 'family' }
+  ],
+  new: [
+    { id: 'vinyl-night', time: 'Sun 6pm', pills: ['Free', '2.1mi'], name: 'Vinyl Listening Party', bg: '#534AB7', category: 'music' },
+    { id: 'art-tour', time: 'Sat 2pm', pills: ['$12', '3.8mi'], name: 'Street Art Walking Tour', bg: '#D4537E', category: 'arts' },
+    { id: 'chili-cookoff', time: 'Sun 4pm', pills: ['$5', '12.3mi'], name: 'Community Chili Cookoff', bg: '#BA7517', category: 'family' },
+    { id: 'winery-crawl', time: 'Sat 11am', pills: ['$35', '1.8mi'], name: 'Winery Crawl Oceanside', bg: '#EF9F27', category: 'food' }
+  ]
+};
+
+// ============================================================
+// RENDER SHELVES
+// ============================================================
+const savedEvents = new Set();
+
+function renderEventCard(event) {
+  const isSaved = savedEvents.has(event.id);
+  return `
+    <div class="event-card" onclick="openEventModal('${event.id}')">
+      <div class="event-card-bg" style="background: ${event.bg};"></div>
+      <div class="event-card-overlay"></div>
+      <div class="event-card-time">${event.time}</div>
+      <button class="event-card-heart ${isSaved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSave('${event.id}', this)">
+        ${isSaved ? '♥' : '♡'}
+      </button>
+      <div class="event-card-bottom">
+        ${event.pills.length ? `<div class="event-card-pills">${event.pills.map(p => `<span class="event-card-pill">${p}</span>`).join('')}</div>` : ''}
+        <div class="event-card-name">${event.name}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderShelf(id, events, filter) {
+  const filtered = filter === 'all' ? events : events.filter(e => e.category === filter);
+  const container = document.getElementById('shelf-' + id);
+  if (!container) return;
+  if (filtered.length < 1) {
+    container.parentElement.style.display = 'none';
+  } else {
+    container.parentElement.style.display = '';
+    container.innerHTML = filtered.map(renderEventCard).join('');
+  }
+}
+
+function renderAllShelves(filter = 'all') {
+  renderShelf('tonight', SHELVES.tonight, filter);
+  renderShelf('foryou', SHELVES.foryou, filter);
+  renderShelf('weekend', SHELVES.weekend, filter);
+  renderShelf('free', SHELVES.free, filter);
+  renderShelf('new', SHELVES.new, filter);
+
+  // Hide Free shelf if Free filter active (redundant)
+  if (filter === 'free') {
+    document.getElementById('shelf-free-section').style.display = 'none';
+  }
+}
+
+// ============================================================
+// SAVE HEART
+// ============================================================
+function toggleSave(id, btn) {
+  if (savedEvents.has(id)) {
+    savedEvents.delete(id);
+    btn.classList.remove('saved');
+    btn.textContent = '♡';
+    showToast('Removed from saved');
+  } else {
+    savedEvents.add(id);
+    btn.classList.add('saved');
+    btn.textContent = '♥';
+    showToast('Saved to your events');
+  }
+  // Update navbar saved badge count
+  const badge = document.querySelector('.nav-saved-badge');
+  if (badge) badge.textContent = String(3 + savedEvents.size);
+}
+
+// ============================================================
+// EVENT MODAL
+// ============================================================
+function openEventModal(id) {
+  const event = EVENTS[id];
+  if (!event) {
+    showToast('Event demo data not available for this tile');
+    return;
+  }
+  document.getElementById('modal-title').textContent = event.name;
+  document.getElementById('modal-hero').style.background = event.bg;
+  document.getElementById('modal-hero').style.backgroundSize = 'cover';
+  document.getElementById('modal-time').textContent = event.time;
+  document.getElementById('modal-when-primary').textContent = event.when.primary;
+  document.getElementById('modal-when-secondary').textContent = event.when.secondary;
+  document.getElementById('modal-where-primary').textContent = event.where.primary;
+  document.getElementById('modal-where-secondary').textContent = event.where.secondary;
+  document.getElementById('modal-price').textContent = event.price;
+  document.getElementById('modal-distance').textContent = event.distance;
+  document.getElementById('modal-about-body').innerHTML = event.about;
+  document.getElementById('modal-primary-btn').textContent = event.priceButton;
+
+  const hostEl = document.getElementById('modal-host');
+  if (event.host) {
+    hostEl.style.display = '';
+    hostEl.innerHTML = 'Hosted by <span class="host-name">' + event.host + '</span>';
+  } else {
+    hostEl.style.display = 'none';
+  }
+
+  const businessModule = document.getElementById('modal-business-module');
+  if (event.business) {
+    businessModule.style.display = '';
+    businessModule.querySelector('.modal-business-logo').style.background = event.business.gradient;
+    businessModule.querySelector('.modal-business-logo').textContent = event.business.initials;
+    businessModule.querySelector('.modal-business-name').textContent = event.business.name;
+    businessModule.querySelector('.modal-business-meta').textContent = event.business.meta;
+  } else {
+    businessModule.style.display = 'none';
+  }
+
+  // Heart state
+  const heart = document.getElementById('modal-heart');
+  if (savedEvents.has(id)) {
+    heart.classList.add('saved');
+    heart.textContent = '♥';
+  } else {
+    heart.classList.remove('saved');
+    heart.textContent = '♡';
+  }
+  heart.onclick = () => {
+    toggleSave(id, heart);
+    // Re-render shelves so card state matches
+    const activeFilter = document.querySelector('.chip.active').dataset.filter;
+    renderAllShelves(activeFilter);
+  };
+
+  document.getElementById('modal-backdrop').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEventModal() {
+  document.getElementById('modal-backdrop').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeEventModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeEventModal();
+});
+
+// ============================================================
+// FILTER CHIPS
+// ============================================================
+document.getElementById('filter-chips-container').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const filter = chip.dataset.filter;
+  renderAllShelves(filter);
+  if (filter !== 'all') {
+    showToast('Filtered by ' + chip.textContent.trim());
+  }
+});
+
+// ============================================================
+// AUTH STATE TOGGLE
+// ============================================================
+document.getElementById('auth-select').addEventListener('change', (e) => {
+  document.body.classList.remove('auth-anonymous', 'auth-regular', 'auth-business');
+  document.body.classList.add('auth-' + e.target.value);
+
+  // Update avatar initial based on user
+  const avatar = document.querySelector('.nav-avatar');
+  if (e.target.value === 'business') {
+    avatar.textContent = 'B';
+    avatar.style.background = '#1D9E75';
+  } else {
+    avatar.textContent = 'M';
+    avatar.style.background = '#534AB7';
+  }
+
+  showToast('Switched to: ' + e.target.options[e.target.selectedIndex].text);
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimeout;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2400);
+}
+
+// ============================================================
+// NOTES PANEL
+// ============================================================
+const notesPanel = document.getElementById('notes-panel');
+const notesTitle = document.getElementById('notes-title');
+const notesBody = document.getElementById('notes-body');
+let notesEnabled = false;
+
+document.getElementById('toggle-notes').addEventListener('click', (e) => {
+  notesEnabled = !notesEnabled;
+  e.target.textContent = notesEnabled ? 'Hide section notes' : 'Show section notes';
+  if (!notesEnabled) {
+    notesPanel.classList.remove('visible');
+  } else {
+    notesTitle.textContent = 'Notes mode enabled';
+    notesBody.textContent = 'Hover over any section of the page to see the design thinking behind it.';
+    notesPanel.classList.add('visible');
+  }
+});
+
+document.getElementById('notes-close').addEventListener('click', () => {
+  notesPanel.classList.remove('visible');
+});
+
+document.addEventListener('mouseover', (e) => {
+  if (!notesEnabled) return;
+  const section = e.target.closest('[data-section]');
+  if (section) {
+    notesTitle.textContent = section.dataset.section;
+    notesBody.textContent = section.dataset.notes || '';
+    notesPanel.classList.add('visible');
+  }
+});
+
+// ============================================================
+// INITIAL RENDER
+// ============================================================
+renderAllShelves('all');
+
+</script>
+</body>
+</html>
